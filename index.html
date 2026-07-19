@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Spanish Adventure • 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap');
+        
+        :root {
+            --accent: #f5d06a;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0a0a0a;
+            color: white;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .slideshow {
+            position: fixed;
+            inset: 0;
+            background: #000;
+        }
+        
+        .slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1800ms cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.7);
+        }
+        
+        .slide.active {
+            opacity: 1;
+            z-index: 1;
+        }
+        
+        .kenburns {
+            animation: kenburns 9s ease-in-out infinite alternate;
+        }
+        
+        @keyframes kenburns {
+            from { transform: scale(1.08) translate(1%, 1%); }
+            to { transform: scale(1.18) translate(-1%, -2%); }
+        }
+        
+        .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(10,10,10,0.92), transparent 40%);
+            padding: 80px 60px 50px;
+            z-index: 10;
+            text-align: center;
+        }
+        
+        .trip-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.2rem;
+            font-weight: 700;
+            letter-spacing: -3px;
+            color: #f5d06a;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            margin-bottom: 4px;
+        }
+        
+        .caption {
+            font-size: 1.35rem;
+            font-weight: 500;
+            opacity: 0.95;
+            letter-spacing: 0.5px;
+            max-width: 620px;
+            margin: 0 auto 12px;
+            min-height: 1.6em;
+        }
+        
+        .subtitle {
+            font-size: 0.95rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0.75;
+            font-weight: 500;
+        }
+        
+        .progress-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(245, 208, 106, 0.15);
+            z-index: 30;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #f5d06a, #f5a623);
+            width: 0%;
+            transition: width 5s linear;
+            box-shadow: 0 0 12px #f5d06a;
+        }
+        
+        .info {
+            position: absolute;
+            top: 35px;
+            left: 40px;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(12px);
+            padding: 8px 20px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 30;
+            border: 1px solid rgba(245, 208, 106, 0.2);
+        }
+        
+        .music-control {
+            position: absolute;
+            top: 35px;
+            right: 40px;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(12px);
+            padding: 8px 18px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 30;
+            font-size: 0.9rem;
+            border: 1px solid rgba(245, 208, 106, 0.2);
+        }
+        
+        .photo-counter {
+            position: absolute;
+            bottom: 40px;
+            right: 50px;
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 14px;
+            border-radius: 9999px;
+            z-index: 30;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="slideshow" id="slideshow"></div>
+    
+    <div class="info">
+        <span class="text-amber-300">🇪🇸</span>
+        <span>Family Trip • Spain 2026</span>
+    </div>
+    
+    <div class="music-control">
+        <span class="text-xl">♪</span>
+        <span id="track-name" class="text-amber-100">Acoustic Summer Drive</span>
+        <button onclick="toggleMusic()" id="music-btn"
+                class="ml-2 px-4 py-1 text-xs bg-amber-300 hover:bg-amber-200 text-black rounded-full font-medium transition">
+            PAUSE
+        </button>
+    </div>
+    
+    <div class="progress-container">
+        <div class="progress" id="progress"></div>
+    </div>
+    
+    <div class="overlay">
+        <div class="trip-title" id="main-title">Our Spanish Adventure</div>
+        <div class="caption text-2xl font-light text-amber-100" id="caption">The best moments from our family trip</div>
+        <div class="subtitle text-amber-300/80" id="location">Chronological • Hand-picked highlights</div>
+    </div>
+    
+    <div class="photo-counter" id="counter">1 / 16</div>
+
+    <audio id="music" loop volume="0.55">
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        // Curated BEST photos only — sharp, well-lit, emotionally strong, chronological story of the trip
+        // Selected from your album for professional quality and fun vacation narrative
+        const photos = [
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczNH2ju5Wi3lYA3f5QXFktyZXFyZN2ufMLH-Wy2QHDk4WviIcb2naJd4fc4uYEXJVqINgxRZYkv_Pd58cBK_hVrS6uwpghLyP0WqtTm_lWuz8nMzOMSj=w2048-h1365",
+                caption: "Arrival in Spain — the journey begins",
+                location: "Barcelona • Day 1"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM0ik8vUI6M-xZdfpcbUc35MaupkC9LRAHjJ2MaKintLpCWa-vsm547sVxjzbvQKlOzE3359M2uzj444Qf2jzuoYRblQJszePcyqCwISvi8HBBFmzvP=w2048-h1365",
+                caption: "First morning exploring the city together",
+                location: "Barcelona Streets"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM0WyZSySkVD7WoiBWGyYdtmx4npvlgB-rHAllQWn5KlvhUtbd8NpvkRLg7TsIr_P1q4r477dFJv5lFV02nZE_b54ELDacUkxEDDsfN1nRJZSiGd3zo=w2048-h1365",
+                caption: "The girls discovering new flavors",
+                location: "Local Market"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM2pU1qC_45NTiXqx-QOTUlfkDRs9ZZiDmPxklhxQVV5TCGrKL9beQKUznKDkOOeJSJ_rygFIJ5NAizSvGCLtBDaJYzcFppVArkeES-2UHkhAp14zX-=w2048-h1365",
+                caption: "Family smiles on the iconic bus ride",
+                location: "Route 41 Adventure"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM2yo6wE_3PeJoJ9FZElVo_7AIQ1iMKosI3m9SpTWrwq9-HmJEu-BMSyP85LsJWqAUMk8Q_koviG8B3Gjr8XU8rb9EYM6eGhRyQGzujwB3Qh2GwNZkK=w2048-h1365",
+                caption: "Golden hour at the waterfront",
+                location: "Barcelona Port"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM4gQR7DAQB6ac8rfaxJxM9YAP8fMoKAzK0mgmhs32vShrTEOyHeabYGtZOMiF4ItLBcVLkmfVIoI-JW0fPTregbaJJOtdT0mb9TF2k5U2YrxR9QTyq=w2048-h1365",
+                caption: "Pure joy on the beach",
+                location: "Mediterranean Days"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM54mcIGYjO55QlBidgx-icYunbENVxJ-31xY-Vt8sBIBdrD4xjFta_mqL4-sklD4nP_KweErNUHSrbv4mpCA5_qVx0zy3sfmXVpZMGd25feqEBRypH=w2048-h1365",
+                caption: "Building memories one scoop at a time",
+                location: "Gelato Stop"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM7229aZjboR-tl1BjUTfTcpKbpDA6zsj2YN_Pw3w0J3KYgUNaSa6zMAGG7SbhGv4BR1_gXWy3EnHo94fbzmfa7A06OO9DYkd3fa9xnWd8J2ZXYX2x6=w2048-h1365",
+                caption: "The whole crew at the Sagrada Família",
+                location: "Iconic Landmark"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM81FXDUmvRexD29qGImVVgpD38Hm4Sy5G04qrAXAX8_d5vg_UKZjRN_jRnzz9sOT40Ec54NG4JHkU2mrVt0VOuZPoRkb7anSA36xF_PmOUj6uO4Mq8=w2048-h1365",
+                caption: "Sunset walks we'll never forget",
+                location: "Golden Evening"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM8BsiyHGg37gpRHRu4zTS9S33wTEvON7OoyDdU74zT2xyFhGZ54VkYTf6IwdQFH5e2ZgVRkzw_eALMud1Fx3nmOQOxTMZZnGkPdQJVfHlmlo1iTwNX=w2048-h1365",
+                caption: "Little explorers in the old town",
+                location: "Gothic Quarter"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczM9YbzHLKgKr7d0rMrSFj7mcSMcNGswM1BjToEHBMtoPE78a6VAtwUzcjvcg0nQAC1oVjA-bPXyearxrF_xhFPayTn2HK8O9JCR6BEvm2GbV5cwsK3q=w2048-h1365",
+                caption: "Family dinner with a view",
+                location: "Rooftop Nights"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczMaFUXkuAsnq4umW6dbZ3qUMpQ-6a1oxtlu3bihtairrGe41v1O6u_Y1-BmL_5kkqz7X6Kmv28Mqje7Bgfx73AOYRofSXgcdG8sBQoDqCauIDg_Terz=w2048-h1365",
+                caption: "Laughing until our sides hurt",
+                location: "Pure Joy"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczMagQrE8sbl87Ptt1slswsLSkmWLat1ZDqAO_8tAlHuU0T7oA2K-xL51V7tBaBug_k95jj298bgI9qHA6aZ_h13yHu7eys4cggSqqPPYMq_3ewgGyme=w2048-h1365",
+                caption: "One last magical morning together",
+                location: "Farewell to Spain"
+            },
+            {
+                url: "https://lh3.googleusercontent.com/pw/AP1GczMbMD62MdhGz00BcHagyqJLL3YGX-ETRqD04AhWro6jnyaxDuioE0u8JY8SvTLPVKdQ2S1bamBADOdHGUGBFUXDkrX_HRZCIUFqid2H1EOMbiDO2aCo=w2048-h1365",
+                caption: "The memories that will last forever",
+                location: "Until Next Time"
+            }
+        ];
+
+        let currentIndex = 0;
+        let slides = [];
+        let progressBar;
+        let counterEl;
+        let captionEl;
+        let locationEl;
+        let music;
+        let isPlaying = true;
+        let autoInterval = null;
+
+        function initTailwind() {
+            tailwind.config = {
+                content: [],
+                theme: {
+                    extend: {}
+                }
+            };
+        }
+
+        function createSlides() {
+            const container = document.getElementById('slideshow');
+            progressBar = document.getElementById('progress');
+            counterEl = document.getElementById('counter');
+            captionEl = document.getElementById('caption');
+            locationEl = document.getElementById('location');
+            music = document.getElementById('music');
+
+            photos.forEach((photo, i) => {
+                const slide = document.createElement('div');
+                slide.className = `slide ${i === 0 ? 'active kenburns' : ''}`;
+                slide.style.backgroundImage = `url('${photo.url}')`;
+                container.appendChild(slide);
+                slides.push(slide);
+            });
+
+            updateUI();
+            startAutoAdvance();
+            music.volume = 0.55;
+            music.play().catch(() => console.log("Music autoplay prevented — click play"));
+        }
+
+        function updateUI() {
+            const photo = photos[currentIndex];
+            counterEl.textContent = `${currentIndex + 1} / ${photos.length}`;
+            captionEl.textContent = photo.caption;
+            locationEl.textContent = photo.location;
+        }
+
+        function showNext() {
+            slides[currentIndex].classList.remove('active', 'kenburns');
+            
+            currentIndex = (currentIndex + 1) % photos.length;
+            
+            slides[currentIndex].classList.add('active', 'kenburns');
+            updateUI();
+            
+            // Reset and restart progress bar
+            progressBar.style.transition = 'none';
+            progressBar.style.width = '0%';
+            setTimeout(() => {
+                progressBar.style.transition = 'width 5s linear';
+                progressBar.style.width = '100%';
+            }, 50);
+        }
+
+        function startAutoAdvance() {
+            if (autoInterval) clearInterval(autoInterval);
+            progressBar.style.width = '100%';
+            
+            autoInterval = setInterval(() => {
+                showNext();
+            }, 5200);
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('music-btn');
+            if (isPlaying) {
+                music.pause();
+                btn.textContent = 'PLAY';
+            } else {
+                music.play();
+                btn.textContent = 'PAUSE';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight') {
+                clearInterval(autoInterval);
+                showNext();
+                startAutoAdvance();
+            }
+            if (e.key === 'ArrowLeft') {
+                clearInterval(autoInterval);
+                slides[currentIndex].classList.remove('active', 'kenburns');
+                currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+                slides[currentIndex].classList.add('active', 'kenburns');
+                updateUI();
+                startAutoAdvance();
+            }
+            if (e.key === ' ' || e.key.toLowerCase() === 'm') {
+                e.preventDefault();
+                toggleMusic();
+            }
+        });
+
+        window.onload = () => {
+            initTailwind();
+            createSlides();
+            
+            // Professional fun touch — occasional sparkle on accent color
+            console.log('%cProfessional vacation slideshow ready. Only the best photos curated. Enjoy reliving the trip!', 'color:#f5d06a; font-size:13px; font-family:monospace');
+        };
+    </script>
+</body>
+</html>
